@@ -1,15 +1,17 @@
 require("dotenv").config();
-
 const express = require("express");
+const cors = require("cors");
 const app = express();
-const authRoutes = require("./routes/auth");
-console.log("Auth routes loaded");
+
+// Middleware - CORS must come first
+app.use(cors());
+app.use(express.json());
 
 // DB connect
 require("./db");
 
-app.use(express.json());
-
+// Routes
+const authRoutes = require("./routes/auth");
 app.use("/api/auth", authRoutes);
 
 const projectRoutes = require("./routes/project");
@@ -21,8 +23,8 @@ app.use("/api/tasks", taskRoutes);
 const dashboardRoutes = require("./routes/dashboard");
 app.use("/api/dashboard", dashboardRoutes);
 
+// Protected route
 const verifyToken = require("./middleware/auth");
-console.log("Protected route loaded");
 
 app.get("/api/protected", verifyToken, (req, res) => {
   res.json({
@@ -31,11 +33,13 @@ app.get("/api/protected", verifyToken, (req, res) => {
   });
 });
 
+// Health check
 app.get("/", (req, res) => {
-    res.send("API running");
+  res.send("API running");
 });
 
-app.listen(5000, () => {
-    console.log("Server running on port 5000");
+// Use dynamic port from environment or default to 5000
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
-
